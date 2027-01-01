@@ -12,3 +12,11 @@ web/node_modules
 
 assets
 README.md
+
+# Runtime credentials and account data
+config.json
+data/
+.env
+.env.*
+**/.env
+**/.env.*

@@ -183,7 +183,12 @@ def _normalize_auth_key(value: object) -> str:
 
 
 def _is_invalid_auth_key(value: object) -> bool:
-    return _normalize_auth_key(value) == ""
+    key = _normalize_auth_key(value).casefold()
+    # Reject inherited defaults and the old public setup examples.
+    return not key or key in {
+        "chatgpt2api", "your_secret_key", "your_secret_auth_key", "your_real_auth_key",
+        "your_secret_key_here",
+    }
 
 
 def _read_json_object(path: Path, *, name: str) -> dict[str, object]:
@@ -208,8 +213,7 @@ def _load_settings() -> LoadedSettings:
     auth_key = _normalize_auth_key(os.getenv("CHATGPT2API_AUTH_KEY") or raw_config.get("auth-key"))
     if _is_invalid_auth_key(auth_key):
         raise ValueError(
-            "❌ auth-key 未设置！\n"
-            "请在环境变量 CHATGPT2API_AUTH_KEY 中设置，或者在 config.json 中填写 auth-key。"
+            "请通过 CHATGPT2API_AUTH_KEY 或本地 config.json 配置独立的随机认证密钥。"
         )
 
     try:
@@ -231,12 +235,7 @@ class ConfigStore:
         self._storage_backend: StorageBackend | None = None
         if _is_invalid_auth_key(self.auth_key):
             raise ValueError(
-                "❌ auth-key 未设置！\n"
-                "请按以下任意一种方式解决：\n"
-                "1. 在 Render 的 Environment 变量中添加：\n"
-                "   CHATGPT2API_AUTH_KEY = your_real_auth_key\n"
-                "2. 或者在 config.json 中填写：\n"
-                '   "auth-key": "your_real_auth_key"'
+                "请通过 CHATGPT2API_AUTH_KEY 或本地 config.json 配置独立的随机认证密钥。"
             )
 
     def _load(self) -> dict[str, object]:

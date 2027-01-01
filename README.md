@@ -22,12 +22,14 @@
 ### Docker 运行
 
 ```bash
-git clone git@github.com:basketikun/chatgpt2api.git
+git clone https://github.com/JZforever0420/chatgpt2api.git
 cd chatgpt2api
+test -f config.json || cp config.example.json config.json
+# 启动前，在当前终端设置 CHATGPT2API_AUTH_KEY，或在本地 config.json 填写 auth-key。
 docker compose up -d
 ```
 
-启动前请先在 `config.json` 中设置 `auth-key`，也可以在 `docker-compose.yml` 中通过 `CHATGPT2API_AUTH_KEY` 覆盖。
+认证密钥应由密码管理器随机生成，每个部署单独使用。环境变量 `CHATGPT2API_AUTH_KEY` 优先。请勿提交 `config.json`、`.env` 或数据目录。升级已有部署前先备份本地配置，替换曾经公开的密钥。仓库中的 `config.example.json` 仅保留空字段。
 
 - Web 面板：`http://localhost:3000`
 - API 地址：`http://localhost:3000/v1`
@@ -38,8 +40,10 @@ docker compose up -d
 启动后端：
 
 ```bash
-git clone git@github.com:basketikun/chatgpt2api.git
+git clone https://github.com/JZforever0420/chatgpt2api.git
 cd chatgpt2api
+test -f config.json || cp config.example.json config.json
+# 启动前，在当前终端设置 CHATGPT2API_AUTH_KEY，或在本地 config.json 填写 auth-key。
 uv sync
 uv run main.py
 ```
